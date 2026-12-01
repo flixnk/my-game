@@ -1,5 +1,6 @@
 #include "arena.h"
 #include "raylib.h"
+#include <algorithm>
 #include <vector>
 #include "raymath.h"
 #include "utils.h"
@@ -64,7 +65,7 @@ std::vector<Rectangle> Arena::getTroopRecs() const {
 }
 
 void Arena::update(float dt) {
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+    if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
         Vector2 virtualMousePos = { GetMousePosition().x/GetScreenWidth()*VIRTUAL_WIDTH, GetMousePosition().y/GetScreenHeight()*VIRTUAL_HEIGHT };
 
         if (virtualMousePos.x < VIRTUAL_WIDTH/2.0f) {
@@ -329,4 +330,14 @@ bool Troop::isRiverBetween(Troop otherTroop) {
     bool isBottomRiverBetween = CheckCollisionLineRec(pos, otherTroop.getPosition(), RIVER_BOTTOM);
 
     return isTopRiverBetween || isMiddleRiverBetween || isBottomRiverBetween;
+}
+
+void Troop::drawPreview(Vector2 pos, Troop troop) {
+    troop.setPosition(pos);
+
+    float frameWidth = float(troop.sprite.width) / troop.numFrames;
+    float drawWidth = ColorIsEqual(troop.team, RED) ? -frameWidth : frameWidth;
+    Rectangle source = { troop.currentFrame * frameWidth, 0.0f, drawWidth, float(troop.sprite.height) };
+    Rectangle dest = { roundf(troop.pos.x-size/2), roundf(troop.pos.y-size/2), troop.size, troop.size };
+    DrawTexturePro(troop.sprite, source, dest, {0,0}, 0.0f, Fade(troop.team, 0.4f));
 }

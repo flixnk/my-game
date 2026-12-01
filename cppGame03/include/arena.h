@@ -31,6 +31,8 @@ class Troop {
     void takeDamage(float damage) { health -= damage; }
     bool isRiverBetween(Troop otherTroop);
     Vector2 getPosition() const { return pos; }
+    void setPosition(Vector2 newPos) { pos = newPos; }
+    void drawPreview(Vector2 pos, Troop troop);
 
     private:
     Vector2 pos;

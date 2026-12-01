@@ -8,11 +8,25 @@ Hud::~Hud() {}
 
 void Hud::draw() {
     Vector2 startPos = { 135, 86 };
-    int rectangleDistance = 58;
-    for (int i = 0; i<VIRTUAL_WIDTH/2.0f-30.0f; i++) {
-        for (int j = 0; j<VIRTUAL_HEIGHT-startPos.y-290.0f; j++) {
-            if (i % rectangleDistance == 0 && j % rectangleDistance == 0) {
-                //DrawRectangle(startPos.x+j, startPos.y+i, rectangleDistance-5.0f, rectangleDistance-5.0f, Fade(WHITE, 0.2f));
+
+    if (IsMouseButtonDown(MOUSE_LEFT_BUTTON)) {
+        int rectangleDistance = 58;
+        Vector2 virtualMousePosition = { GetMousePosition().x/GetScreenWidth()*VIRTUAL_WIDTH, GetMousePosition().y/GetScreenHeight()*VIRTUAL_HEIGHT };
+
+        if (virtualMousePosition.x < VIRTUAL_WIDTH/2) {
+            Troop previewTroop(virtualMousePosition, DARKBLUE, KNIGHT);
+            previewTroop.drawPreview(virtualMousePosition, previewTroop);
+
+        } else {
+            Troop previewTroop(virtualMousePosition, RED, MUSKETEER);
+            previewTroop.drawPreview(virtualMousePosition, previewTroop);
+        }
+        
+        for (int i = 0; i<VIRTUAL_WIDTH/2.0f-30.0f; i++) {
+            for (int j = 0; j<VIRTUAL_HEIGHT-startPos.y-290.0f; j++) {
+                if (i % rectangleDistance == 0 && j % rectangleDistance == 0) {
+                    DrawRectangle(startPos.x+j, startPos.y+i, rectangleDistance-5.0f, rectangleDistance-5.0f, Fade(WHITE, 0.2f));
+                }
             }
         }
     }
