@@ -6,6 +6,7 @@
 
 Arena::Arena() {
     arena = LoadTexture("../assets/arena.png");
+    isMiddleDrawn = false;
 
     kingTowerBlue = Troop({ VIRTUAL_WIDTH/9, VIRTUAL_HEIGHT/2 }, DARKBLUE, KING_TOWER);
     kingTowerRed = Troop({ VIRTUAL_WIDTH/9*8, VIRTUAL_HEIGHT/2 }, RED, KING_TOWER);
@@ -13,8 +14,6 @@ Arena::Arena() {
     princessTowerBlueBottom = Troop({ VIRTUAL_WIDTH/9*2,BOTTOMPATHY }, DARKBLUE, PRINCESS_TOWER);
     princessTowerRedTop = Troop({ VIRTUAL_WIDTH/9*7,TOPPATHY }, RED, PRINCESS_TOWER);
     princessTowerRedBottom = Troop({ VIRTUAL_WIDTH/9*7,BOTTOMPATHY }, RED, PRINCESS_TOWER);
-
-    isMiddleDrawn = false;
 
     troops.push_back(kingTowerBlue);
     troops.push_back(kingTowerRed);
@@ -91,6 +90,29 @@ void Arena::update(float dt) {
         }),
         troops.end()
     );
+
+    if (IsKeyPressed(KEY_R)) {
+        reset();
+    }
+}
+
+void Arena::reset() {
+    troops.clear();
+    
+    kingTowerBlue = Troop({ VIRTUAL_WIDTH/9, VIRTUAL_HEIGHT/2 }, DARKBLUE, KING_TOWER);
+    kingTowerRed = Troop({ VIRTUAL_WIDTH/9*8, VIRTUAL_HEIGHT/2 }, RED, KING_TOWER);
+    princessTowerBlueTop = Troop({ VIRTUAL_WIDTH/9*2,TOPPATHY }, DARKBLUE, PRINCESS_TOWER);
+    princessTowerBlueBottom = Troop({ VIRTUAL_WIDTH/9*2,BOTTOMPATHY }, DARKBLUE, PRINCESS_TOWER);
+    princessTowerRedTop = Troop({ VIRTUAL_WIDTH/9*7,TOPPATHY }, RED, PRINCESS_TOWER);
+    princessTowerRedBottom = Troop({ VIRTUAL_WIDTH/9*7,BOTTOMPATHY }, RED, PRINCESS_TOWER);
+
+    troops.push_back(kingTowerBlue);
+    troops.push_back(kingTowerRed);
+    troops.push_back(princessTowerBlueTop);
+    troops.push_back(princessTowerBlueBottom);
+    troops.push_back(princessTowerRedTop);
+    troops.push_back(princessTowerRedBottom);
+
 }
 
 Troop::Troop(Vector2 position, Color color, TroopType troopType) {

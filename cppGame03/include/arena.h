@@ -69,6 +69,7 @@ class Arena {
     Troop princessTowerRedBottom;
     std::vector<Troop> troops;
     bool isMiddleDrawn;
+    void reset();
 };
 
 #endif
