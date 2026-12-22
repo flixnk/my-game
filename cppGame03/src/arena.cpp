@@ -254,8 +254,7 @@ void Troop::update(float dt, std::vector<Troop>& troops) {
     }
     
     if (isAttacking) {
-        float actualDamage = attackDamage*dt;
-        closestEnemy->takeDamage(actualDamage);
+        attack(dt, closestEnemy);
     }  else if (isEnemyInRange && !isRiverBetween(*closestEnemy)) {
         Vector2 directionToEnemy = { pos.x-closestEnemy->pos.x, pos.y-closestEnemy->pos.y };
 
@@ -340,4 +339,66 @@ void Troop::drawPreview(Vector2 pos, Troop troop) {
     Rectangle source = { troop.currentFrame * frameWidth, 0.0f, drawWidth, float(troop.sprite.height) };
     Rectangle dest = { roundf(troop.pos.x-size/2), roundf(troop.pos.y-size/2), troop.size, troop.size };
     DrawTexturePro(troop.sprite, source, dest, {0,0}, 0.0f, Fade(troop.team, 0.4f));
+}
+
+void Troop::attack(float dt, Troop *closestEnemy) {
+    float actualDamage = attackDamage*dt;
+    closestEnemy->takeDamage(actualDamage);
+
+    if (attackRange > 50.0f) {
+        Projectile bullet = Projectile(pos, BULLET);
+    }
+}
+
+Projectile::Projectile(Vector2 position, BulletType bulletType) {
+    pos = position;
+    type = bulletType;
+    switch (type) {
+        case (BULLET):
+        sprite = LoadTexture("../assets/bullet.png");
+        speed = 500.0f;
+        size = 100.0f;
+        break;
+
+        case (ARROW):
+        sprite = LoadTexture("../assets/arrow.png");
+        speed = 300.0f;
+        size = 150.0f;
+        break;
+    }
+}
+
+Projectile::~Projectile() {
+    UnloadTexture(sprite);
+}
+
+void Projectile::update(float dt, Troop target) {
+    float step = speed * dt;
+
+    Vector2 directionToEnemy = { pos.x-target.getPosition().x, pos.y-target.getPosition().y };
+
+    if (directionToEnemy.x < 0 && abs(directionToEnemy.x) > step) {
+        pos.x += step;
+    } else if (directionToEnemy.x > 0 && abs(directionToEnemy.x) > step) {
+        pos.x -= step;
+    }
+    if (directionToEnemy.y < 0 && abs(directionToEnemy.y) > step) {
+        pos.y += step;
+    } else if (directionToEnemy.y > 0 && abs(directionToEnemy.y) > step) {
+        pos.y -= step;
+    }
+
+    if (abs(pos.x-target.getPosition().x) < step && abs(pos.y-target.getPosition().y) < step) {
+        remove();
+    }
+}
+
+void Projectile::draw() {
+    Rectangle source = { 0.0f, 0.0f, float(sprite.width), float(sprite.height) };
+    Rectangle dest = { roundf(pos.x-size/2), roundf(pos.y-size/2), size, size };
+    DrawTexturePro(sprite, source, dest, {0,0}, 0.0f, WHITE);
+}
+
+void Projectile::remove() {
+
 }

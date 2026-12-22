@@ -13,6 +13,7 @@ constexpr Rectangle RIVER_TOP = { VIRTUAL_WIDTH/2.0f-50, 60.0f, 100, 133 };
 constexpr Rectangle RIVER_BOTTOM = { VIRTUAL_WIDTH/2.0f-50, VIRTUAL_HEIGHT-60.0f-133, 100, 133 };
 
 enum TroopType { PRINCESS_TOWER = 0, KING_TOWER = 1, KNIGHT = 2, MUSKETEER = 3 };
+enum BulletType { BULLET = 0, ARROW = 1 };
 
 class Arena;
 
@@ -51,6 +52,8 @@ class Troop {
     float animTimer;
     int numFrames;
     float attackDamage;
+    bool hasNoHitbox = true;
+    void attack(float dt, Troop *closestEnemy);
 };
 
 class Arena {
@@ -73,5 +76,22 @@ class Arena {
     bool isMiddleDrawn;
     void reset();
 };
+
+class Projectile {
+    public:
+    Projectile(Vector2 position, BulletType bulletType);
+    ~Projectile();
+    void draw();
+    void update(float dt, Troop target);
+
+    private:
+    Vector2 pos;
+    Texture2D sprite;
+    float speed;
+    BulletType type;
+    float size;
+    void remove();
+};
+
 
 #endif
