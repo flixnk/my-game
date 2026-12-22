@@ -16,6 +16,7 @@ enum TroopType { PRINCESS_TOWER = 0, KING_TOWER = 1, KNIGHT = 2, MUSKETEER = 3 }
 enum BulletType { BULLET = 0, ARROW = 1 };
 
 class Arena;
+class Projectile;
 
 class Troop {
     public:
@@ -73,6 +74,7 @@ class Arena {
     Troop princessTowerRedTop;
     Troop princessTowerRedBottom;
     std::vector<Troop> troops;
+    std::vector<Projectile> projectiles;
     bool isMiddleDrawn;
     void reset();
 };

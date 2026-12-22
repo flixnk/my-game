@@ -45,6 +45,10 @@ void Arena::draw() {
         troop.draw();
     }
 
+    for (auto& projectile : projectiles) {
+        projectile.draw();
+    }
+
     if (isMiddleDrawn) {
         DrawRectangle(VIRTUAL_WIDTH/2, 0, 5, VIRTUAL_HEIGHT, GREEN);
         DrawRectangle(0, VIRTUAL_HEIGHT/2, VIRTUAL_WIDTH, 5, GREEN);
@@ -99,6 +103,7 @@ void Arena::update(float dt) {
 
 void Arena::reset() {
     troops.clear();
+    projectiles.clear();
     
     kingTowerBlue = Troop({ VIRTUAL_WIDTH/9, VIRTUAL_HEIGHT/2 }, DARKBLUE, KING_TOWER);
     kingTowerRed = Troop({ VIRTUAL_WIDTH/9*8, VIRTUAL_HEIGHT/2 }, RED, KING_TOWER);
@@ -113,7 +118,6 @@ void Arena::reset() {
     troops.push_back(princessTowerBlueBottom);
     troops.push_back(princessTowerRedTop);
     troops.push_back(princessTowerRedBottom);
-
 }
 
 Troop::Troop(Vector2 position, Color color, TroopType troopType) {
