@@ -34,14 +34,6 @@ void Arena::draw() {
     Rectangle dest = { 0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT };
     DrawTexturePro(arena, source, dest, { 0.0f, 0.0f }, 0.0f, WHITE);
 
-    kingTowerBlue.draw();
-    kingTowerRed.draw();
-
-    princessTowerBlueTop.draw();
-    princessTowerBlueBottom.draw();
-    princessTowerRedTop.draw();
-    princessTowerRedBottom.draw();
-
     for (auto& troop : troops) {
         troop.draw();
     }
@@ -91,7 +83,15 @@ void Arena::update(float dt) {
     }
 
     for (auto& projectile : projectiles) {
-        projectile.update(dt);
+        projectile.update(dt, troops);
+
+        if (!projectile.isActive()) {
+            for (auto& troop : troops) {
+                if (troop.getId() == projectile.getTargetId()) {
+                    troop.takeDamage(projectile.getDamage());
+                }
+            }
+        }
     }
 
     troops.erase(
@@ -102,9 +102,7 @@ void Arena::update(float dt) {
     );
 
     projectiles.erase(
-        std::remove_if(projectiles.begin(), projectiles.end(), [](const Projectile& projectile) {
-            return !projectile.isActive();
-        }),
+        std::remove_if(projectiles.begin(), projectiles.end(), [](const Projectile& projectile) { return !projectile.isActive(); }),
         projectiles.end()
     );
 

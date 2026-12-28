@@ -2,15 +2,18 @@
 #define PROJECTILE_H
 #include "raylib.h"
 #include <vector>
+#include "troop.h"
 #include "utils.h"
 
 class Projectile {
     public:
-    Projectile(Vector2 position, Vector2 targetPosition, BulletType bulletType);
+    Projectile(Vector2 position, Vector2 targetPosition, BulletType bulletType, float damage, int targetIdentification);
     ~Projectile();
     void draw();
-    void update(float dt);
+    void update(float dt, const std::vector<Troop> troops);
     bool isActive() const { return (pos.x != targetPos.x || pos.y != targetPos.y); }
+    float getDamage() { return damage; }
+    int getTargetId() { return targetId; }
 
     private:
     Vector2 pos;
@@ -19,6 +22,8 @@ class Projectile {
     float speed;
     BulletType type;
     float size;
+    float damage;
+    int targetId;
 };
 
 #endif

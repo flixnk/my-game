@@ -24,6 +24,7 @@ class Troop {
     Vector2 getPosition() const { return pos; }
     void setPosition(Vector2 newPos) { pos = newPos; }
     void drawPreview(Vector2 pos, Troop troop);
+    int getId() const { return id; }
 
     private:
     Vector2 pos;
@@ -46,6 +47,7 @@ class Troop {
     float attackDamage;
     bool hasNoHitbox = true;
     void attack(float dt, Troop *closestEnemy, std::vector<Projectile>& projectiles);
+    int id;
 };
 
 #endif

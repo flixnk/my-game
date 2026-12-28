@@ -11,6 +11,9 @@ Troop::Troop(Vector2 position, Color color, TroopType troopType) {
     isAttacking = false;
     currentFrame = 0;
     animTimer = 0.0f;
+    static int nextId = 0;
+    id = nextId;
+    nextId++;
 
     switch (type) {
         case PRINCESS_TOWER:
@@ -42,7 +45,7 @@ Troop::Troop(Vector2 position, Color color, TroopType troopType) {
         case KNIGHT:
         maxHealth = 600.0f;
         health = maxHealth;
-        attackDamage = 300.0f;
+        attackDamage = 90.0f;
         attackRange = 40.0f;
         sightRange = 600.0f;
         speed = 150.0f;
@@ -234,17 +237,17 @@ void Troop::drawPreview(Vector2 pos, Troop troop) {
 }
 
 void Troop::attack(float dt, Troop *closestEnemy, std::vector<Projectile>& projectiles) {
-    float actualDamage = attackDamage*dt;
-    closestEnemy->takeDamage(actualDamage);
 
     if (attackTimer >= attackSpeed) {
         attackTimer = 0.0f;
-        if (type == MUSKETEER) {
+        if (type == MUSKETEER || type == KING_TOWER) {
             Vector2 targetPos = closestEnemy->getPosition();
-            projectiles.push_back(Projectile(pos, targetPos, BULLET));
-        } else if (type == KING_TOWER || type == PRINCESS_TOWER) {
+            projectiles.push_back(Projectile(pos, targetPos, BULLET, attackDamage, closestEnemy->getId()));
+        } else if (type == PRINCESS_TOWER) {
             Vector2 targetPos = closestEnemy->getPosition();
-            projectiles.push_back(Projectile(pos, targetPos, BULLET));
+            projectiles.push_back(Projectile(pos, targetPos, ARROW, attackDamage, closestEnemy->getId()));
+        } else {
+            closestEnemy->takeDamage(attackDamage);
         }
     } else {
         attackTimer += dt;
