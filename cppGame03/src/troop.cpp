@@ -7,8 +7,6 @@ Troop::Troop(Vector2 position, Color color, TroopType troopType) {
     pos = position;
     team = color;
     type = troopType;
-    isEnemyInRange = false;
-    isAttacking = false;
     currentFrame = 0;
     animTimer = 0.0f;
     static int nextId = 0;
@@ -76,8 +74,8 @@ void Troop::update(float dt, std::vector<Troop>& troops, std::vector<Projectile>
 
     Rectangle hitbox = getHitbox();
 
-    isEnemyInRange = false;
-    isAttacking = false;
+    bool isEnemyInRange = false;
+    bool isAttacking = false;
 
     bool blockedToRight = false;
     bool blockedToLeft = false;
@@ -226,14 +224,14 @@ bool Troop::isRiverBetween(Troop otherTroop) {
     return isTopRiverBetween || isMiddleRiverBetween || isBottomRiverBetween;
 }
 
-void Troop::drawPreview(Vector2 pos, Troop troop) {
-    troop.setPosition(pos);
+void Troop::drawPreview(Vector2 pos) {
+    setPosition(pos);
 
-    float frameWidth = float(troop.sprite.width) / troop.numFrames;
-    float drawWidth = ColorIsEqual(troop.team, RED) ? -frameWidth : frameWidth;
-    Rectangle source = { troop.currentFrame * frameWidth, 0.0f, drawWidth, float(troop.sprite.height) };
-    Rectangle dest = { roundf(troop.pos.x-size/2), roundf(troop.pos.y-size/2), troop.size, troop.size };
-    DrawTexturePro(troop.sprite, source, dest, {0,0}, 0.0f, Fade(troop.team, 0.4f));
+    float frameWidth = float(sprite.width) / numFrames;
+    float drawWidth = ColorIsEqual(team, RED) ? -frameWidth : frameWidth;
+    Rectangle source = { currentFrame * frameWidth, 0.0f, drawWidth, float(sprite.height) };
+    Rectangle dest = { roundf(pos.x-size/2), roundf(pos.y-size/2), size, size };
+    DrawTexturePro(sprite, source, dest, {0,0}, 0.0f, Fade(team, 0.4f));
 }
 
 void Troop::attack(float dt, Troop *closestEnemy, std::vector<Projectile>& projectiles) {

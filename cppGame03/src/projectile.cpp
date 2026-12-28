@@ -33,23 +33,17 @@ void Projectile::update(float dt, const std::vector<Troop> troops) {
         }
     }
     
-    Vector2 directionToEnemy = { pos.x-targetPos.x, pos.y-targetPos.y };
+    Vector2 toTarget = Vector2Subtract(targetPos, pos);
+    float distance = Vector2Length(toTarget);
 
-    if (directionToEnemy.x < 0 && abs(directionToEnemy.x) > step) {
-        pos.x += step;
-    } else if (directionToEnemy.x > 0 && abs(directionToEnemy.x) > step) {
-        pos.x -= step;
-    } else {
-        pos.x = targetPos.x;
+    if (distance <= step) {
+        pos = targetPos;
+        return;
     }
 
-    if (directionToEnemy.y < 0 && abs(directionToEnemy.y) > step) {
-        pos.y += step;
-    } else if (directionToEnemy.y > 0 && abs(directionToEnemy.y) > step) {
-        pos.y -= step;
-    } else {
-        pos.y = targetPos.y;
-    }
+    Vector2 dir = Vector2Normalize(toTarget);
+    pos.x += dir.x * step;
+    pos.y += dir.y * step;
 }
 
 void Projectile::draw() {

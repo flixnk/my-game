@@ -14,7 +14,7 @@ void Hud::draw() {
 
         if (virtualMousePosition.x < VIRTUAL_WIDTH/2) {
             Troop previewTroop(virtualMousePosition, DARKBLUE, KNIGHT);
-            previewTroop.drawPreview(virtualMousePosition, previewTroop);
+            previewTroop.drawPreview(virtualMousePosition);
             Vector2 startPos = { 135, 86 };
 
             for (int i = 0; i<VIRTUAL_WIDTH/2.0f-30.0f; i++) {
@@ -26,7 +26,7 @@ void Hud::draw() {
             }
         } else {
             Troop previewTroop(virtualMousePosition, RED, MUSKETEER);
-            previewTroop.drawPreview(virtualMousePosition, previewTroop);
+            previewTroop.drawPreview(virtualMousePosition);
             Vector2 startPos = { 1328, 86 };
 
             for (int i = 0; i<VIRTUAL_WIDTH/2.0f-30.0f; i++) {

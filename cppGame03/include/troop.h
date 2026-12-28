@@ -23,7 +23,7 @@ class Troop {
     bool isRiverBetween(Troop otherTroop);
     Vector2 getPosition() const { return pos; }
     void setPosition(Vector2 newPos) { pos = newPos; }
-    void drawPreview(Vector2 pos, Troop troop);
+    void drawPreview(Vector2 pos);
     int getId() const { return id; }
 
     private:
@@ -38,14 +38,11 @@ class Troop {
     Texture2D sprite;
     TroopType type;
     float attackSpeed;
-    bool isEnemyInRange;
-    bool isAttacking;
     int currentFrame;
     float animTimer;
     float attackTimer;
     int numFrames;
     float attackDamage;
-    bool hasNoHitbox = true;
     void attack(float dt, Troop *closestEnemy, std::vector<Projectile>& projectiles);
     int id;
 };

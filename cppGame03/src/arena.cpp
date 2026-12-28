@@ -3,7 +3,6 @@
 #include "raylib.h"
 #include <algorithm>
 #include <vector>
-#include "raymath.h"
 #include "utils.h"
 
 Arena::Arena() {
