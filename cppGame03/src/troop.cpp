@@ -149,39 +149,43 @@ void Troop::update(float dt, std::vector<Troop>& troops, std::vector<Projectile>
     if (isAttacking) {
         attack(dt, closestEnemy, projectiles);
     }  else if (isEnemyInRange && !isRiverBetween(*closestEnemy)) {
-        Vector2 directionToEnemy = { pos.x-closestEnemy->pos.x, pos.y-closestEnemy->pos.y };
+        const bool blocked = blockedAbove || blockedBelow || blockedToLeft || blockedToRight;
 
-        if (directionToEnemy.x < 0 && abs(directionToEnemy.x) > step && !blockedToRight) {
-            pos.x += step;
-        } else if (directionToEnemy.x > 0 && abs(directionToEnemy.x) > step && !blockedToLeft) {
-            pos.x -= step;
+        Vector2 toTarget = Vector2Subtract(closestEnemy->getPosition(), pos);
+        float distance = Vector2Length(toTarget);
+
+        if (distance <= step) {
+            pos = closestEnemy->getPosition();
+            return;
         }
-        if (directionToEnemy.y < 0 && abs(directionToEnemy.y) > step && !blockedBelow) {
-            pos.y += step;
-        } else if (directionToEnemy.y > 0 && abs(directionToEnemy.y) > step && !blockedAbove) {
-            pos.y -= step;
+
+        if (!blocked) {
+            Vector2 dir = Vector2Normalize(toTarget);
+            pos.x += dir.x * step;
+            pos.y += dir.y * step;
         }
-    }else {
+        
+    } else {
         float distanceToTopPath = abs(pos.y-TOPPATHY);
         float distanceToBottomPath = abs(pos.y-BOTTOMPATHY);
 
         if (pos.y > VIRTUAL_HEIGHT/2.0f) {
-            if (pos.y < BOTTOMPATHY && not blockedBelow && distanceToBottomPath > step) {
+            if (pos.y < BOTTOMPATHY && !blockedBelow && distanceToBottomPath > step) {
                 pos.y += step;
-            } else if (not blockedAbove && distanceToBottomPath > step) {
+            } else if (!blockedAbove && distanceToBottomPath > step) {
                 pos.y -= step;
             }
         } else {
-            if (pos.y < TOPPATHY && not blockedBelow && distanceToTopPath > step) {
+            if (pos.y < TOPPATHY && !blockedBelow && distanceToTopPath > step) {
                 pos.y += step;
-            } else if (not blockedAbove && distanceToTopPath > step) {
+            } else if (!blockedAbove && distanceToTopPath > step) {
                 pos.y -= step;
             }
         }
         
-        if (ColorIsEqual(team, DARKBLUE) && not blockedToRight) {
+        if (ColorIsEqual(team, DARKBLUE) && !blockedToRight) {
             pos.x += step;
-        } else if (ColorIsEqual(team, RED) && not blockedToLeft) {
+        } else if (ColorIsEqual(team, RED) && !blockedToLeft) {
             pos.x -= step;
         }
     }
