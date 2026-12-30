@@ -19,7 +19,7 @@ class Troop {
     float getHealth() const { return health; }
     float getDistanceToTroop(Troop otherTroop) const;
     bool isDead() const { return health <= 0.0f; }
-    void takeDamage(float damage) { health -= damage; }
+    void takeDamage(float damage);
     bool isRiverBetween(Troop otherTroop);
     Vector2 getPosition() const { return pos; }
     void setPosition(Vector2 newPos) { pos = newPos; }
@@ -45,6 +45,8 @@ class Troop {
     float attackDamage;
     void attack(float dt, Troop *closestEnemy, std::vector<Projectile>& projectiles);
     int id;
+    float flashingRedTimer;
+    bool isFlashingRed = false;
 };
 
 #endif

@@ -12,6 +12,8 @@ Troop::Troop(Vector2 position, Color color, TroopType troopType) {
     static int nextId = 0;
     id = nextId;
     nextId++;
+    flashingRedTimer = 0.0f;
+    attackTimer = 0.0f;
 
     switch (type) {
         case PRINCESS_TOWER:
@@ -66,7 +68,6 @@ Troop::Troop(Vector2 position, Color color, TroopType troopType) {
         attackSpeed = 1.0f;
         break;
     }
-    attackTimer = attackSpeed;
 }
 
 void Troop::update(float dt, std::vector<Troop>& troops, std::vector<Projectile>& projectiles) {
@@ -189,6 +190,17 @@ void Troop::update(float dt, std::vector<Troop>& troops, std::vector<Projectile>
             pos.x -= step;
         }
     }
+
+    if (isFlashingRed) {
+        const float redDuration = 0.3f;
+        
+        flashingRedTimer += dt;
+
+        if (flashingRedTimer > redDuration) {
+            isFlashingRed = false;
+            flashingRedTimer = 0.0f;
+        }
+    }
 }
 
 Rectangle Troop::getHitbox() const {
@@ -213,7 +225,12 @@ void Troop::draw() {
     float drawWidth = ColorIsEqual(team, RED) ? -frameWidth : frameWidth;
     Rectangle source = { currentFrame * frameWidth, 0.0f, drawWidth, float(sprite.height) };
     Rectangle dest = { roundf(pos.x-size/2), roundf(pos.y-size/2), size, size };
-    DrawTexturePro(sprite, source, dest, {0,0}, 0.0f, team);
+
+    if (isFlashingRed) {
+        DrawTexturePro(sprite, source, dest, {0,0}, 0.0f, RED);
+    } else {
+        DrawTexturePro(sprite, source, dest, {0,0}, 0.0f, WHITE);
+    }
 }
 
 float Troop::getDistanceToTroop(Troop otherTroop) const {
@@ -254,4 +271,10 @@ void Troop::attack(float dt, Troop *closestEnemy, std::vector<Projectile>& proje
     } else {
         attackTimer += dt;
     }
+}
+
+void Troop::takeDamage(float damage) {
+    health -= damage;
+    isFlashingRed = true;
+    flashingRedTimer = 0.0f;
 }

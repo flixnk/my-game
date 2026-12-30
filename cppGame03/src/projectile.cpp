@@ -1,4 +1,5 @@
 #include "projectile.h"
+#include "raylib.h"
 
 Projectile::Projectile(Vector2 position, Vector2 targetPosition, BulletType bulletType, float dmg, int targetIdentification) {
     pos = position;
@@ -6,6 +7,7 @@ Projectile::Projectile(Vector2 position, Vector2 targetPosition, BulletType bull
     type = bulletType;
     damage = dmg;
     targetId = targetIdentification;
+    rotation = 0.0f;
 
     switch (type) {
         case (BULLET):
@@ -41,6 +43,8 @@ void Projectile::update(float dt, const std::vector<Troop> troops) {
         return;
     }
 
+    rotation = atan2f(toTarget.y, toTarget.x) * RAD2DEG + 180.0f;
+
     Vector2 dir = Vector2Normalize(toTarget);
     pos.x += dir.x * step;
     pos.y += dir.y * step;
@@ -48,6 +52,8 @@ void Projectile::update(float dt, const std::vector<Troop> troops) {
 
 void Projectile::draw() {
     Rectangle source = { 0.0f, 0.0f, float(sprite.width), float(sprite.height) };
-    Rectangle dest = { roundf(pos.x-size/2), roundf(pos.y-size/2), size, size };
-    DrawTexturePro(sprite, source, dest, {0,0}, 0.0f, WHITE);
+    Rectangle dest = { roundf(pos.x), roundf(pos.y), size, size };
+    Vector2 origin = { size/2.0f, size/2.0f };
+
+    DrawTexturePro(sprite, source, dest, origin, rotation, WHITE);
 }

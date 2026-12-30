@@ -4,6 +4,7 @@
 #include <vector>
 #include "troop.h"
 #include "utils.h"
+#include <cmath>
 
 class Projectile {
     public:
@@ -24,6 +25,7 @@ class Projectile {
     float size;
     float damage;
     int targetId;
+    float rotation;
 };
 
 #endif
