@@ -7,6 +7,7 @@ class Hud {
     public:
     Hud();
     ~Hud();
+    void update(float dt);
     void draw();
 
     private:
