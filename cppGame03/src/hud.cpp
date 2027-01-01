@@ -4,7 +4,7 @@
 #include "utils.h"
 
 Hud::Hud() {
-    elixirCount = 0;
+    elixirCount = 10;
     elixierGainTimer = 0.0f;
     nextElixirPercent = 0.0f;
 }

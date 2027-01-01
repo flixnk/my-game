@@ -64,14 +64,14 @@ void Arena::update(float dt) {
         Vector2 virtualMousePos = { GetMousePosition().x/GetScreenWidth()*VIRTUAL_WIDTH, GetMousePosition().y/GetScreenHeight()*VIRTUAL_HEIGHT };
 
         if (virtualMousePos.x < VIRTUAL_WIDTH/2.0f) {
-            if (hud.getElixirCount() >= 3) {
-                troops.push_back(Troop(virtualMousePos, DARKBLUE, KNIGHT));
-                hud.useElixir(3);
+            if (hud.getElixirCount() >= 4) {
+                troops.push_back(Troop(virtualMousePos, DARKBLUE, HOG_RIDER));
+                hud.useElixir(4);
             }
             
         } else {
             if (hud.getElixirCount() >= 4) {
-                troops.push_back(Troop(virtualMousePos, RED, MUSKETEER));
+                troops.push_back(Troop(virtualMousePos, RED, BALLOON));
                 hud.useElixir(4);
             }
         }
@@ -101,6 +101,30 @@ void Arena::update(float dt) {
 
     hud.update(dt);
 
+    bool activateBlueKing = false;
+    bool activateRedKing = false;
+
+    for (const auto& troop : troops) {
+        if (troop.isDead() && troop.getType() == PRINCESS_TOWER) {
+            if (ColorIsEqual(troop.getTeam(), DARKBLUE)) {
+                activateBlueKing = true;
+            } else if (ColorIsEqual(troop.getTeam(), RED)) {
+                activateRedKing = true;
+            }
+        }
+    }
+
+    if (activateBlueKing || activateRedKing) {
+        for (auto& troop : troops) {
+            if (troop.getType() == KING_TOWER) {
+                if ((activateBlueKing && ColorIsEqual(troop.getTeam(), DARKBLUE)) ||
+                    (activateRedKing && ColorIsEqual(troop.getTeam(), RED))) {
+                    troop.activate();
+                }
+            }
+        }
+    }
+
     troops.erase(
         std::remove_if(troops.begin(), troops.end(), [](const Troop& troop) {
             return troop.isDead();
@@ -115,6 +139,10 @@ void Arena::update(float dt) {
 
     if (IsKeyPressed(KEY_R)) {
         reset();
+    }
+
+    if (IsKeyPressed(KEY_U)) {
+        hud.useElixir(-10);
     }
 }
 

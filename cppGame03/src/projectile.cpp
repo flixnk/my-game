@@ -1,5 +1,6 @@
 #include "projectile.h"
 #include "raylib.h"
+#include "utils.h"
 
 Projectile::Projectile(Vector2 position, Vector2 targetPosition, BulletType bulletType, float dmg, int targetIdentification) {
     pos = position;
@@ -32,6 +33,10 @@ void Projectile::update(float dt, const std::vector<Troop> troops) {
     for (auto& troop : troops) {
         if (troop.getId() == targetId) {
             targetPos = troop.getPosition();
+
+            if (troop.getIsFlying()) {
+                targetPos.y -= FLYING_HEIGHT;
+            }
         }
     }
     

@@ -13,7 +13,6 @@ Troop::Troop(Vector2 position, Color color, TroopType troopType) {
     id = nextId;
     nextId++;
     flashingRedTimer = 0.0f;
-    attackTimer = 0.0f;
 
     switch (type) {
         case PRINCESS_TOWER:
@@ -27,6 +26,10 @@ Troop::Troop(Vector2 position, Color color, TroopType troopType) {
         sprite = LoadTexture("../assets/princessTower.png");
         numFrames = 3;
         attackSpeed = 1.0f;
+        isFlying = false;
+        canSeeFlying = true;
+        attackTowerOnly = false;
+        isABuilding = true;
         break;
 
         case KING_TOWER:
@@ -40,6 +43,11 @@ Troop::Troop(Vector2 position, Color color, TroopType troopType) {
         sprite = LoadTexture("../assets/princessTower.png");
         numFrames = 3;
         attackSpeed = 1.0f;
+        isFlying = false;
+        canSeeFlying = true;
+        attackTowerOnly = false;
+        isABuilding = true;
+        isActive = false;
         break;
 
         case KNIGHT:
@@ -53,6 +61,10 @@ Troop::Troop(Vector2 position, Color color, TroopType troopType) {
         sprite = LoadTexture("../assets/knight.png");
         numFrames = 3;
         attackSpeed = 1.0f;
+        isFlying = false;
+        canSeeFlying = false;
+        attackTowerOnly = false;
+        isABuilding = false;
         break;
 
         case MUSKETEER:
@@ -66,14 +78,59 @@ Troop::Troop(Vector2 position, Color color, TroopType troopType) {
         sprite = LoadTexture("../assets/musketeer.png");
         numFrames = 3;
         attackSpeed = 1.0f;
+        isFlying = false;
+        canSeeFlying = true;
+        attackTowerOnly = false;
+        isABuilding = false;
+        break;
+
+        case HOG_RIDER:
+        maxHealth = 500.0f;
+        health = maxHealth;
+        attackDamage = 150.0f;
+        attackRange = 40.0f;
+        sightRange = 600.0f;
+        speed = 250.0f;
+        size = 40.0f;
+        sprite = LoadTexture("../assets/hogRider.png");
+        numFrames = 3;
+        attackSpeed = 1.0f;
+        isFlying = false;
+        canSeeFlying = false;
+        attackTowerOnly = true;
+        isABuilding = false;
+        canJumpOverRiver = true;
+        break;
+
+        case BALLOON:
+        maxHealth = 600.0f;
+        health = maxHealth;
+        attackDamage = 800.0f;
+        attackRange = 41.0f;
+        sightRange = 600.0f;
+        speed = 80.0f;
+        size = 80.0f;
+        sprite = LoadTexture("../assets/balloon.png");
+        numFrames = 3;
+        attackSpeed = 3.0f;
+        isFlying = true;
+        canSeeFlying = false;
+        attackTowerOnly = true;
+        isABuilding = false;
         break;
     }
+    attackTimer = attackSpeed;
 }
 
 void Troop::update(float dt, std::vector<Troop>& troops, std::vector<Projectile>& projectiles) {
     float step = speed * dt;
 
     Rectangle hitbox = getHitbox();
+
+    if (isFlying) {
+        hitbox.y -= FLYING_HEIGHT;
+    }
+    
 
     bool isEnemyInRange = false;
     bool isAttacking = false;
@@ -92,9 +149,12 @@ void Troop::update(float dt, std::vector<Troop>& troops, std::vector<Projectile>
         obstacles.push_back(troop.getHitbox());
     }
 
-    obstacles.push_back(RIVER_MIDDLE);
-    obstacles.push_back(RIVER_BOTTOM);
-    obstacles.push_back(RIVER_TOP);
+    if (!canJumpOverRiver && !isFlying) {
+        obstacles.push_back(RIVER_MIDDLE);
+        obstacles.push_back(RIVER_BOTTOM);
+        obstacles.push_back(RIVER_TOP);
+    }
+    
 
     for (auto& obstacle : obstacles) {
         if (CheckCollisionRecs({hitbox.x+step, hitbox.y, hitbox.width, hitbox.height}, obstacle)) {
@@ -113,15 +173,30 @@ void Troop::update(float dt, std::vector<Troop>& troops, std::vector<Projectile>
 
     Troop* closestEnemy = nullptr;
 
+    
     for (auto& troop : troops) {
-        if (&troop == this || ColorIsEqual(team, troop.getTeam())) {
+        //skip the troop if it's the same troop, if it's on your team, if it only attacks buildings and the troop isn't a building, if it's inactive (e.g. king tower)
+        if (&troop == this || ColorIsEqual(team, troop.getTeam()) || getAttackTowerOnly() && !troop.getIsABuilding() || !isActive) {
             continue;
         }
 
-        if (CheckCollisionCircleRec(pos, sightRange, troop.getHitbox())) {
+        if (getAttackTowerOnly()) {
+            if (CheckCollisionCircleRec(pos, sightRange, troop.getHitbox())) {
+                isEnemyInRange = true;
+
+                if (closestEnemy == nullptr || getDistanceToTroop(troop) < getDistanceToTroop(*closestEnemy)) {
+                    closestEnemy = &troop;
+                }
+
+                if (CheckCollisionCircleRec(pos, attackRange, troop.getHitbox())) {
+                    isAttacking = true;
+                }
+            }
+            //Grounded troops that also attack troops
+        } else if (CheckCollisionCircleRec(pos, sightRange, troop.getHitbox())) {
             isEnemyInRange = true;
 
-            if (closestEnemy == nullptr || getDistanceToTroop(troop)<getDistanceToTroop(*closestEnemy)) {
+            if (closestEnemy == nullptr || getDistanceToTroop(troop) < getDistanceToTroop(*closestEnemy)) {
                 closestEnemy = &troop;
             }
 
@@ -210,11 +285,17 @@ Rectangle Troop::getHitbox() const {
 
 void Troop::draw() {
     float healthBarWidth = 80.0f;
-    Rectangle healthbarTop = { pos.x - healthBarWidth/2.0f, pos.y-size*0.8f, healthBarWidth, 10.0f };
+    float healthBarHeight = pos.y-size*0.8f;
+
+    if (isFlying) {
+        healthBarHeight -= FLYING_HEIGHT;
+    }
+
+    Rectangle healthbarTop = { pos.x - healthBarWidth/2.0f, healthBarHeight, healthBarWidth, 10.0f };
     DrawRectangleRec(healthbarTop, DARKGRAY);
 
     float healthRemainingPercent = health/maxHealth;
-    Rectangle healthBarBelow = { healthbarTop.x, healthbarTop.y, healthbarTop.width*healthRemainingPercent, healthbarTop.height };
+    Rectangle healthBarBelow = { healthbarTop.x, healthBarHeight, healthbarTop.width*healthRemainingPercent, healthbarTop.height };
     DrawRectangleRec(healthBarBelow, team);
 
     if (health != maxHealth) {
@@ -225,6 +306,10 @@ void Troop::draw() {
     float drawWidth = ColorIsEqual(team, RED) ? -frameWidth : frameWidth;
     Rectangle source = { currentFrame * frameWidth, 0.0f, drawWidth, float(sprite.height) };
     Rectangle dest = { roundf(pos.x-size/2), roundf(pos.y-size/2), size, size };
+
+    if (isFlying) {
+        dest.y -= FLYING_HEIGHT;
+    }
 
     if (isFlashingRed) {
         DrawTexturePro(sprite, source, dest, {0,0}, 0.0f, RED);

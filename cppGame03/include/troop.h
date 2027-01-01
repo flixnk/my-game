@@ -25,6 +25,11 @@ class Troop {
     void setPosition(Vector2 newPos) { pos = newPos; }
     void drawPreview(Vector2 pos);
     int getId() const { return id; }
+    bool getAttackTowerOnly() const { return attackTowerOnly; }
+    bool getIsABuilding() const { return isABuilding; }
+    bool getIsFlying() const { return isFlying; }
+    TroopType getType() const { return type; }
+    void activate() { isActive = true; }
 
     private:
     Vector2 pos;
@@ -47,6 +52,12 @@ class Troop {
     int id;
     float flashingRedTimer;
     bool isFlashingRed = false;
+    bool isFlying;
+    bool canSeeFlying;
+    bool attackTowerOnly;
+    bool isABuilding;
+    bool canJumpOverRiver = false;
+    bool isActive = true;
 };
 
 #endif
