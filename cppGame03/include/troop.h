@@ -58,6 +58,7 @@ class Troop {
     bool isABuilding;
     bool canJumpOverRiver = false;
     bool isActive = true;
+    int elixirCost = 0;
 };
 
 #endif

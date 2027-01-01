@@ -65,6 +65,7 @@ Troop::Troop(Vector2 position, Color color, TroopType troopType) {
         canSeeFlying = false;
         attackTowerOnly = false;
         isABuilding = false;
+        elixirCost = 3;
         break;
 
         case MUSKETEER:
@@ -82,6 +83,7 @@ Troop::Troop(Vector2 position, Color color, TroopType troopType) {
         canSeeFlying = true;
         attackTowerOnly = false;
         isABuilding = false;
+        elixirCost = 4;
         break;
 
         case HOG_RIDER:
@@ -100,6 +102,7 @@ Troop::Troop(Vector2 position, Color color, TroopType troopType) {
         attackTowerOnly = true;
         isABuilding = false;
         canJumpOverRiver = true;
+        elixirCost = 4;
         break;
 
         case BALLOON:
@@ -117,6 +120,7 @@ Troop::Troop(Vector2 position, Color color, TroopType troopType) {
         canSeeFlying = false;
         attackTowerOnly = true;
         isABuilding = false;
+        elixirCost = 5;
         break;
     }
     attackTimer = attackSpeed;
@@ -142,11 +146,22 @@ void Troop::update(float dt, std::vector<Troop>& troops, std::vector<Projectile>
     
     std::vector<Rectangle> obstacles;
 
-    for (auto& troop : troops) {
-        if (&troop == this) {
-            continue;
+    //flying troops only get blocked by flying troops
+    if (isFlying) {
+        for (auto& troop : troops) {
+            if (&troop == this || !troop.getIsFlying()) {
+                continue;
+            }
+            obstacles.push_back(troop.getHitbox());
         }
-        obstacles.push_back(troop.getHitbox());
+        //ground troops only get blocked by ground troops
+    } else {
+        for (auto& troop : troops) {
+            if (&troop == this || troop.getIsFlying()) {
+                continue;
+            }
+            obstacles.push_back(troop.getHitbox());
+        }
     }
 
     if (!canJumpOverRiver && !isFlying) {
