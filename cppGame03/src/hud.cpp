@@ -1,13 +1,28 @@
 #include "hud.h"
 #include "arena.h"
 #include "raylib.h"
+#include "utils.h"
 
-Hud::Hud() {}
+Hud::Hud() {
+    elixirCount = 0;
+    elixierGainTimer = 0;
+}
 
 Hud::~Hud() {}
 
 void Hud::update(float dt) {
-    
+    const float elixirGainTime = 2.8f;
+
+    if (elixierGainTimer >= elixirGainTime) {
+        elixirCount += 1;
+        elixierGainTimer = 1;
+    } else {
+        elixierGainTimer += dt;
+    }
+
+    if (elixirCount > 10) {
+        elixirCount = 10;
+    }
 }
 
 void Hud::draw() {
@@ -52,5 +67,25 @@ void Hud::draw() {
                 }
             }
         }
+    }
+
+    DrawText(TextFormat("YOUR ELIXIR: %d", elixirCount), 100, 100, 20, PURPLE);
+
+    for (int i = 0; i < 10; i++) {
+        const float buffer = 150.0f;
+        const float gap = 20.0f;
+        const float barWidth = VIRTUAL_WIDTH-buffer*2.0f;
+        const float singleBarWidth = (barWidth-9*gap)/10.0f;
+
+        DrawRectangle(buffer+i*(singleBarWidth+gap), VIRTUAL_HEIGHT-80.0f, singleBarWidth, 50, GRAY);
+    }
+
+    for (int i = 0; i < elixirCount; i++) {
+        const float buffer = 150.0f;
+        const float gap = 20.0f;
+        const float barWidth = VIRTUAL_WIDTH-buffer*2.0f;
+        const float singleBarWidth = (barWidth-9*gap)/10.0f;
+
+        DrawRectangle(buffer+i*(singleBarWidth+gap), VIRTUAL_HEIGHT-80.0f, singleBarWidth, 50, PURPLE);
     }
 }

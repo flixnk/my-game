@@ -26,6 +26,7 @@ class Arena {
     std::vector<Projectile> projectiles;
     bool isMiddleDrawn;
     void reset();
+    Hud hud;
 };
 
 #endif

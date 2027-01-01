@@ -9,9 +9,13 @@ class Hud {
     ~Hud();
     void update(float dt);
     void draw();
+    void useElixir(int howMuch) { elixirCount -= howMuch; }
+    int getElixirCount() { return elixirCount; }
 
     private:
     std::vector<Rectangle> placableRecs;
+    int elixirCount;
+    float elixierGainTimer;
 };
 
 #endif

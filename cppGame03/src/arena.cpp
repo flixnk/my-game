@@ -46,7 +46,6 @@ void Arena::draw() {
         DrawRectangle(0, VIRTUAL_HEIGHT/2, VIRTUAL_WIDTH, 5, GREEN);
     }
 
-    Hud hud;
     hud.draw();
 }
 
@@ -65,15 +64,22 @@ void Arena::update(float dt) {
         Vector2 virtualMousePos = { GetMousePosition().x/GetScreenWidth()*VIRTUAL_WIDTH, GetMousePosition().y/GetScreenHeight()*VIRTUAL_HEIGHT };
 
         if (virtualMousePos.x < VIRTUAL_WIDTH/2.0f) {
-            troops.push_back(Troop(virtualMousePos, DARKBLUE, KNIGHT));
+            if (hud.getElixirCount() >= 3) {
+                troops.push_back(Troop(virtualMousePos, DARKBLUE, KNIGHT));
+                hud.useElixir(3);
+            }
+            
         } else {
-            troops.push_back(Troop(virtualMousePos, RED, MUSKETEER));
+            if (hud.getElixirCount() >= 4) {
+                troops.push_back(Troop(virtualMousePos, RED, MUSKETEER));
+                hud.useElixir(4);
+            }
         }
     }
 
     //Show screen middle for debugging
     if (IsKeyPressed(KEY_F1)) {
-        isMiddleDrawn = not isMiddleDrawn;
+        isMiddleDrawn = !isMiddleDrawn;
     }
 
     //Iterate through all troops and update them
@@ -92,6 +98,8 @@ void Arena::update(float dt) {
             }
         }
     }
+
+    hud.update(dt);
 
     troops.erase(
         std::remove_if(troops.begin(), troops.end(), [](const Troop& troop) {
