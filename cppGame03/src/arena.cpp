@@ -121,6 +121,7 @@ void Arena::update(float dt) {
 void Arena::reset() {
     troops.clear();
     projectiles.clear();
+    hud.reset();
     
     kingTowerBlue = Troop({ VIRTUAL_WIDTH/9, VIRTUAL_HEIGHT/2 }, DARKBLUE, KING_TOWER);
     kingTowerRed = Troop({ VIRTUAL_WIDTH/9*8, VIRTUAL_HEIGHT/2 }, RED, KING_TOWER);
